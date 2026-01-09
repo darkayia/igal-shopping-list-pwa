@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>רשימת קניות</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+
+<div class="app">
+  <h1>🛒 רשימת קניות</h1>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="products">כל המוצרים</button>
+    <button class="tab" data-tab="shopping">רשימת קניות</button>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div class="tab-content active" id="products">
+    <div class="input-row">
+      <input id="productInput" type="text" placeholder="הוסף מוצר חדש..." />
+      <button id="addProductBtn">הוסף</button>
+    </div>
+
+    <ul id="productsList"></ul>
+  </div>
+
+  <!-- SHOPPING TAB -->
+  <div class="tab-content" id="shopping">
+    <ul id="shoppingList"></ul>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
