@@ -14,7 +14,7 @@ tabs.forEach(tab => {
 
 // Data
 let products = JSON.parse(localStorage.getItem("products")) || [];
-let shopping = JSON.parse(localStorage.getItem("shopping")) || [];
+let shopping = JSON.parse(localStorage.getItem("shopping")) || {};
 
 // Elements
 const productInput = document.getElementById("productInput");
@@ -33,7 +33,7 @@ function sortHebrew(list) {
   return list.sort((a, b) => a.localeCompare(b, "he"));
 }
 
-// Render products tab
+// Render PRODUCTS tab
 function renderProducts() {
   productsList.innerHTML = "";
 
@@ -46,71 +46,118 @@ function renderProducts() {
     const name = document.createElement("span");
     name.textContent = product;
 
-    row.appendChild(name);
+    // Quantity controls
+    const controls = document.createElement("div");
+    controls.className = "qty-controls";
 
-    // Checkmark if already added
-    if (shopping.includes(product)) {
-      const check = document.createElement("span");
-      check.className = "check";
-      check.textContent = "✔";
-      row.appendChild(check);
-    }
+    const plus = document.createElement("button");
+    plus.className = "qty-btn";
+    plus.textContent = "+";
 
-    // Add to shopping list
-    row.onclick = () => {
-      if (!shopping.includes(product)) {
-        shopping.push(product);
+    const qty = document.createElement("span");
+    qty.className = "qty";
+    qty.textContent = shopping[product] || 0;
+
+    const minus = document.createElement("button");
+    minus.className = "qty-btn";
+    minus.textContent = "−";
+
+    minus.onclick = (e) => {
+      e.stopPropagation();
+      if (shopping[product] > 1) {
+        shopping[product]--;
+      } else {
+        delete shopping[product];
+      }
+      save();
+      renderProducts();
+      renderShopping();
+    };
+
+    plus.onclick = (e) => {
+      e.stopPropagation();
+      shopping[product] = (shopping[product] || 0) + 1;
+      save();
+      renderProducts();
+      renderShopping();
+    };
+
+    //controls.append(plus, qty, minus);
+    // row.append(name, controls);
+    const currentQty = shopping[product] || 0;
+
+    // Clicking the product name adds 1 if collapsed
+    name.onclick = (e) => {
+    e.stopPropagation();
+    if (currentQty === 0) {
+        shopping[product] = 1;
         save();
         renderProducts();
         renderShopping();
-      }
+    }
     };
 
-    // Delete button
+    row.append(name);
+
+    // Only show quantity controls if qty > 0
+    if (currentQty > 0) {
+    controls.append(plus, qty, minus);
+    row.append(controls);
+    }
+
+
+    // Delete product completely
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "delete";
     deleteBtn.textContent = "✕";
 
     deleteBtn.onclick = (e) => {
-      e.stopPropagation(); // VERY important
-
+      e.stopPropagation();
       products = products.filter(p => p !== product);
-      shopping = shopping.filter(s => s !== product);
-
+      delete shopping[product];
       save();
       renderProducts();
       renderShopping();
     };
 
-    li.appendChild(row);
-    li.appendChild(deleteBtn);
+    li.append(row, deleteBtn);
     productsList.appendChild(li);
   });
 }
 
-
-// Render shopping tab
+// Render SHOPPING tab
 function renderShopping() {
   shoppingList.innerHTML = "";
 
-  shopping.forEach((item, index) => {
+  Object.entries(shopping).forEach(([product, qty]) => {
     const li = document.createElement("li");
+    li.className = "shopping-item";
 
-    li.innerHTML = `
-      <span>${item}</span>
-      <button class="delete">✕</button>
-    `;
-
-    li.querySelector(".delete").onclick = () => {
-      shopping.splice(index, 1);
+    // ❌ Delete button (left)
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "shopping-delete";
+    deleteBtn.textContent = "✕";
+    deleteBtn.onclick = () => {
+      delete shopping[product];
       save();
       renderProducts();
       renderShopping();
     };
 
+    // 🔢 Centered text
+    const center = document.createElement("div");
+    center.className = "shopping-center";
+    center.textContent = `${qty} ${product}`;
+
+    // ⚖ Spacer (balances delete button)
+    const spacer = document.createElement("div");
+    spacer.className = "shopping-spacer";
+
+    li.append(deleteBtn, center, spacer);
     shoppingList.appendChild(li);
   });
 }
+
 
 // Add new product
 addProductBtn.onclick = () => {
